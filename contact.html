@@ -25,7 +25,7 @@
         <h1>Ota yhteyttä</h1>
         <p>Jätäthän yhteydenottopyyntösi alla olevaan lomakkeeseen. Otamme sinuun yhteyttä mahdollisimman pian.</p>
 
-        <form class="contact-form" action="#" method="post">
+        <form class="contact-form" action="https://niiksoftware.com/api/webdev/contact.php" method="post">
             <label for="name">Nimi</label>
             <input type="text" autocomplete="name" id="name" name="name" required>
 
@@ -42,6 +42,52 @@
         </form>
 
     </main>
+
+    <script>
+        const contactForm = document.querySelector('.contact-form');
+        const storageKey = 'kone-kallio-contact-form';
+        const fieldNames = ['name', 'email', 'phone', 'message'];
+
+        try {
+            const savedValues = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            fieldNames.forEach((name) => {
+                if (typeof savedValues[name] === 'string') {
+                    contactForm.elements[name].value = savedValues[name];
+                }
+            });
+        } catch (error) {
+            localStorage.removeItem(storageKey);
+        }
+
+        function saveFormValues() {
+            const values = {};
+            fieldNames.forEach((name) => {
+                values[name] = contactForm.elements[name].value;
+            });
+            localStorage.setItem(storageKey, JSON.stringify(values));
+        }
+
+        contactForm.addEventListener('input', saveFormValues);
+        contactForm.addEventListener('change', saveFormValues);
+        contactForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!contactForm.reportValidity()) return;
+
+            try {
+                const response = await fetch(contactForm.action, {
+                    method: 'POST',
+                    body: new FormData(contactForm)
+                });
+                if (!response.ok) throw new Error('Request failed');
+
+                localStorage.removeItem(storageKey);
+                contactForm.reset();
+                alert('Viesti lähetetty.');
+            } catch (error) {
+                alert('Viestin lähettäminen epäonnistui. Yritä myöhemmin uudelleen.');
+            }
+        });
+    </script>
 
 
     <footer>
