@@ -1,3 +1,8 @@
+@font-face {
+    font-family: 'Impact';
+    src: url('res/Impact.ttf') format('truetype');
+}
+
 :root {
     --color-main: #1e2b42;
     --color-text: #f5efe0;
@@ -13,6 +18,7 @@
     --font-contact:Arial;
   
 }
+
 
 
 body {
